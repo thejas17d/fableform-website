@@ -50,6 +50,7 @@
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (e.isIntersecting) {
+          if (e.target.classList.contains('pending')) countUp(e.target);
           e.target.classList.remove('pending');
           e.target.classList.add('in');
           io.unobserve(e.target);
@@ -60,6 +61,21 @@
       first = false;
     }, { rootMargin: '0px 0px -8% 0px' });
     pend.forEach((el) => io.observe(el));
+  }
+
+  // Numbers count up from zero when their block scrolls in (only blocks that started off screen)
+  function countUp(root) {
+    if (reduced()) return;
+    $$('[data-count]', root).forEach((el) => {
+      const end = +el.dataset.count, pad = +el.dataset.pad || 0, t0 = performance.now();
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / 1400);
+        el.textContent = String(Math.round(end * (1 - Math.pow(1 - k, 3)))).padStart(pad, '0');
+        if (k < 1) requestAnimationFrame(step);
+      };
+      el.textContent = '0'.padStart(pad, '0');
+      requestAnimationFrame(step);
+    });
   }
 
   // ---- Parallax for marked images, only while on screen ----

@@ -17,7 +17,7 @@ export const site = {
   lang: 'en',
   tagline: 'Independent game and app studio, India',
   description:
-    'Fableform Labs is an independent studio in India making The Ascent, a paranormal horror game; Hollow Hours, a co-op survival game; and SpaceView, an AR tape measure.',
+    'Fableform Labs is an independent studio in India building games, AR apps and real-time 3D: The Ascent, Hollow Hours and SpaceView. See our services and work.',
   themeColor: '#09090d',
 };
 
@@ -81,7 +81,7 @@ export const products = [
     facts: [
       ['Genre', 'First-person paranormal horror'],
       ['Platforms', 'Android and Windows'],
-      ['Engine', 'Godot 4'],
+      ['Built with', 'Godot 4 · GDScript · GitHub Actions'],
       ['Status', 'Playable development builds (v0.11)'],
     ],
     links: [
@@ -143,7 +143,7 @@ export const products = [
       ['Genre', 'Co-op survival'],
       ['Players', '2–6, online co-op'],
       ['Platform', 'Android'],
-      ['Engine', 'Unity 6'],
+      ['Built with', 'Unity 6 (URP) · Netcode for GameObjects · Blender'],
       ['Status', 'Early development (v0.2)'],
     ],
     links: [['Source on GitHub', 'https://github.com/thejas17d/HollowHours']],
@@ -217,11 +217,92 @@ export const products = [
     facts: [
       ['Category', 'AR measuring tool'],
       ['Platform', 'Android, with Google Play Services for AR'],
+      ['Built with', 'Kotlin · Jetpack Compose · ARCore · ML Kit'],
       ['Price', 'Free with ads · Pro subscription or 30-day pass'],
       ['Status', 'Closed testing on Google Play'],
     ],
     links: [['Privacy policy', 'https://thejas17d.github.io/SpaceView/privacy/']],
   },
+];
+
+// Services, each backed by work on this site ('proof' = product slugs, or 'site' for this website).
+export const services = [
+  {
+    id: 'games',
+    name: 'Game development',
+    color: '#ff5a1f',
+    body: 'Games for phones and PCs, from the first playable prototype to the store build: design, levels, lighting, enemy AI, menus and touch controls. Single-player, or online co-op for small groups.',
+    items: [
+      'Game design and playable prototypes',
+      '3D levels, lighting and atmosphere',
+      'Enemy AI, puzzles, saves and progression',
+      'Online co-op for 2–6 players, with the rules run on the server',
+      'Touch controls and quality settings that hold up on mid-range phones',
+    ],
+    tools: ['Godot 4', 'Unity 6', 'Netcode for GameObjects', 'Blender'],
+    proof: ['the-ascent', 'hollow-hours'],
+  },
+  {
+    id: 'apps',
+    name: 'AR & Android apps',
+    color: '#ffd400',
+    body: 'Native Android apps that make real use of the camera and sensors: augmented reality, on-device machine learning, and screens that stay clear and simple in real-world light.',
+    items: [
+      'AR measuring, scanning and placing objects in a room',
+      'On-device ML: cutting out objects, recognising what the camera sees',
+      'Clean, accessible interfaces in Jetpack Compose',
+      'Google Play billing, subscriptions and ads',
+      'Private by design: no account, nothing uploaded',
+    ],
+    tools: ['Kotlin', 'Jetpack Compose', 'ARCore', 'ML Kit', 'Play Billing'],
+    proof: ['spaceview'],
+  },
+  {
+    id: 'web',
+    name: 'Real-time 3D & web',
+    color: '#5aa9ff',
+    body: 'Interactive 3D in the browser and fast, search-friendly websites. The rainy city at the top of this page is three.js running in a background thread, and this site scores 100 on Lighthouse on phones and desktops.',
+    items: [
+      'three.js and WebGL scenes with custom shaders',
+      'Studio, product and launch websites',
+      'Core Web Vitals, accessibility and technical SEO',
+      'Share cards, structured data and sitemaps',
+      'Hosting and automatic deploys on Vercel, Render and GitHub',
+    ],
+    tools: ['three.js', 'WebGL / GLSL', 'Vercel', 'GitHub Actions'],
+    proof: ['site'],
+  },
+  {
+    id: 'launch',
+    name: 'Build, test & launch',
+    color: '#3ddc84',
+    body: 'The part that gets a project out of the door: automatic builds and tests, performance work on modest hardware, and everything the stores ask for.',
+    items: [
+      'Android and Windows builds made automatically on every change',
+      'Automated test suites and multiplayer smoke tests',
+      'Profiling on budget laptops and mid-range phones',
+      'Store listings, screenshots and privacy policies',
+      'Google Play testing tracks and releases',
+    ],
+    tools: ['GitHub Actions', 'Gradle', 'Play Console'],
+    proof: ['the-ascent', 'spaceview'],
+  },
+];
+
+// How a project runs, in four steps.
+export const steps = [
+  { title: 'Prototype first', body: 'We start with something you can play or hold in your hand, not a long document. It answers the big questions early, while changes are cheap.' },
+  { title: 'Build in the open', body: 'You get working builds on your own phone or PC as we go, so you always see where the project really is.' },
+  { title: 'Test on real hardware', body: 'We profile on modest laptops and mid-range phones, because that is what most people own.' },
+  { title: 'Launch and look after it', body: 'Store listing, screenshots and privacy policy, then updates and fixes once real players arrive.' },
+];
+
+// About: the numbers. 'count' animates from 0 when the number is a plain integer.
+export const stats = [
+  { value: '03', count: 3, text: 'Products in active development: two games and an AR app' },
+  { value: '02', count: 2, text: 'Game engines we ship on: Godot and Unity' },
+  { value: '2–6', text: 'Players in online co-op, in Hollow Hours' },
+  { value: '100', count: 100, text: 'Lighthouse score for this site, on phone and desktop' },
 ];
 
 // What we care about. Three short principles on the home page.

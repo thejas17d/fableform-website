@@ -1,5 +1,5 @@
 // Page templates. Each returns { path, file, title, description, body, ... } that scripts/build.mjs wraps in layout().
-import { site, products, principles, log } from './site.mjs';
+import { site, products, principles, log, services, steps, stats } from './site.mjs';
 
 export const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -7,6 +7,7 @@ export const esc = (s) =>
 const abs = (p) => site.url + p;
 const ext = (href, text, cls = '') => `<a href="${esc(href)}"${cls ? ` class="${cls}"` : ''} rel="noopener">${esc(text)}</a>`;
 const total = String(products.length).padStart(2, '0');
+const projectMail = `mailto:${site.email}?subject=${encodeURIComponent('Project enquiry')}`;
 
 const logo = () =>
   '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="6" fill="#16171f"/><path d="M9 7h15v5H14v3h8v5h-8v5H9z" fill="#f1efe9"/><rect x="18" y="21.5" width="5" height="3.5" fill="#ff5a1f"/></svg>';
@@ -35,6 +36,9 @@ const org = {
   email: site.email,
   sameAs: [site.github],
   description: site.description,
+  address: { '@type': 'PostalAddress', addressCountry: 'IN' },
+  knowsAbout: ['Game development', 'Augmented reality', 'Android apps', 'three.js', 'WebGL', 'Online multiplayer'],
+  makesOffer: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, description: s.body } })),
 };
 const breadcrumbs = (items) => ({
   '@type': 'BreadcrumbList',
@@ -48,9 +52,9 @@ export function layout({ path, title, description, ogImage, body, jsonld = [], n
     ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonld }).replace(/</g, '\\u003c')}</script>`
     : '';
   const links = [
+    ['/#about', 'About', 'about'],
+    ['/#services', 'Services', 'services'],
     ['/work/', 'Work', 'work'],
-    ['/#studio', 'Studio', 'studio'],
-    ['/#log', 'Log', 'log'],
     ['/#contact', 'Contact', 'contact'],
   ];
   const li = links.map(([h, t, k]) => `<li><a href="${h}"${navCurrent === k ? ' aria-current="page"' : ''}>${t}</a></li>`).join('');
@@ -94,7 +98,8 @@ ${ld}
 <div class="wrap hdr">
 <a class="brand" href="/" aria-label="${site.name}, home">${logo()}<span>Fableform</span> <small>Labs</small></a>
 <nav class="nav" aria-label="Main"><ul>${li}</ul></nav>
-<details class="menu"><summary>Menu</summary><nav aria-label="Main (mobile)"><ul>${li}</ul></nav></details>
+<a class="hdr-cta" href="/#contact">Start a project</a>
+<details class="menu"><summary>Menu</summary><nav aria-label="Main (mobile)"><ul>${li}<li><a href="/#contact">Start a project</a></li></ul></nav></details>
 <button class="motion-toggle" type="button" aria-pressed="false"><span>Motion on</span></button>
 </div>
 </header>
@@ -104,16 +109,19 @@ ${body}
 <footer class="site-footer">
 <div class="wrap">
 <div class="foot">
-<div>
+<div class="foot-lead">
+<p>Games, AR apps and real-time 3D, made in India.</p>
+<a class="btn btn-solid" href="${projectMail}">Start a project <span class="arr" aria-hidden="true">→</span></a>
+</div>
+<nav class="foot-cols" aria-label="Footer">
+<div><p class="label">Services</p><ul>${services.map((s) => `<li><a href="/#svc-${s.id}">${esc(s.name)}</a></li>`).join('')}</ul></div>
+<div><p class="label">Work</p><ul>${products.map((p) => `<li><a href="/work/${p.slug}/">${esc(p.name)}</a></li>`).join('')}<li><a href="/work/">All work</a></li></ul></div>
+<div><p class="label">Studio</p><ul><li><a href="/#about">About</a></li><li><a href="/#log">Studio log</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="mailto:${site.email}">Email</a></li><li>${ext(site.github, 'GitHub')}</li></ul></div>
+</nav>
+</div>
+<div class="foot-base">
 <p class="foot-note">${site.name} is an independent game and app studio in India. Products marked in development or testing are not on general release yet.</p>
 <p class="foot-note">© ${new Date().getFullYear()} ${site.name}</p>
-</div>
-<ul>
-<li><a href="/work/">Work</a></li>
-<li><a href="/privacy/">Privacy</a></li>
-<li><a href="mailto:${site.email}">Email</a></li>
-<li>${ext(site.github, 'GitHub')}</li>
-</ul>
 </div>
 </div>
 <div class="wordmark" aria-hidden="true"></div>
@@ -130,10 +138,23 @@ const contact = () => `
 <div class="wrap rv">
 <p class="label">(Contact)</p>
 <h2 class="display big" id="contact-h">Let’s talk.</h2>
-<p class="lede" style="margin-top:1.5rem">Press, playtesting, bug reports or a project in mind: write to us. We read everything and reply within a few days.</p>
+<div class="contact-grid">
+<div>
+<p class="lede">A game, an app or a 3D idea you want built? Tell us about it. Press, playtesting and bug reports are welcome too. We read everything and reply within a few days.</p>
 <div class="mail-row">
-<a class="mail" href="mailto:${site.email}">${site.email}</a>
+<a class="mail" href="${projectMail}">${site.email}</a>
 <button class="copy" type="button" data-copy="${site.email}" hidden>Copy</button>
+</div>
+</div>
+<div class="brief">
+<p class="label">A good first e-mail covers</p>
+<ol>
+<li>What you are making, in a few lines</li>
+<li>Platforms: phone, PC or web</li>
+<li>Where it is now: an idea, a prototype or a build</li>
+<li>Your timeline and budget range</li>
+</ol>
+</div>
 </div>
 <div class="contact-meta label">
 <span>Studio: <b>India</b> · <b data-clock>IST</b></span>
@@ -184,57 +205,115 @@ ${media}
 
 // ---------- Home ----------
 export function home() {
-  const h1 = [['Dark', 'worlds'], ['&', 'honest'], ['tools.']];
+  const h1 = [['Games.'], ['AR', 'apps.'], ['Real-time', '3D.']];
   let k = 0;
   const h1Html = h1
     .map((ln, li) => `<span class="ln${li === 2 ? ' ac' : ''}">${ln.map((w) => `<span style="--i:${k++}">${esc(w)}</span>`).join(' ')}</span>`)
     .join('');
   const tick = [
-    ['The Ascent', 'playable builds'],
-    ['Hollow Hours', 'v0.2, early development'],
-    ['SpaceView', 'closed testing on Google Play'],
+    ['Game development', 'Godot · Unity'],
+    ['AR apps', 'ARCore · Kotlin'],
+    ['Online co-op', '2–6 players'],
+    ['Real-time 3D', 'three.js · WebGL'],
+    ['Ships to', 'Android · Windows · Web'],
     ['Studio', 'India'],
-    ['Offline-first', 'no account needed'],
   ];
   const tickUl = (hidden) =>
     `<ul${hidden ? ' aria-hidden="true"' : ''}>${tick.map(([a, b]) => `<li>${esc(a)} — <b>${esc(b)}</b></li>`).join('')}</ul>`;
   const [ascent, hollow, space] = ['the-ascent', 'hollow-hours', 'spaceview'].map((s) => products.find((p) => p.slug === s));
+  const proofLink = (slug) => {
+    if (slug === 'site') return '<a href="#main">This website</a>';
+    const p = products.find((x) => x.slug === slug);
+    return `<a href="/work/${p.slug}/">${esc(p.name)}</a>`;
+  };
 
   const body = `
 <section class="hero" aria-labelledby="hero-h">
 <picture class="hero-poster"><source media="(max-aspect-ratio: 1/1)" srcset="/images/hero/poster-m-390.webp 390w, /images/hero/poster-m-780.webp 780w" sizes="100vw" width="390" height="844"><img src="/images/hero/poster-800.webp" srcset="/images/hero/poster-800.webp 800w, /images/hero/poster-1600.webp 1600w" sizes="100vw" width="1600" height="900" alt="" fetchpriority="high" decoding="async"></picture>
 <div class="hero-3d" data-src="/assets/%HERO%"></div>
 <div class="wrap">
-<p class="label"><span class="dot"></span>${site.name} — independent game &amp; app studio, India</p>
+<p class="label"><span class="dot"></span>${site.name} — independent studio, India</p>
 <h1 class="display" id="hero-h">${h1Html}</h1>
 <div class="hero-foot">
-<p class="lede">We are making a horror game set in a Mumbai tower, a co-op survival night in an emptied Tokyo, and an AR tape measure that always shows its error.</p>
+<p class="lede">We design and build games, augmented-reality apps and interactive 3D: our own, and yours. From the first prototype to the store release.</p>
 <div class="cta">
-<a class="btn btn-solid" href="#work">See the work <span class="arr" aria-hidden="true">↓</span></a>
-<a class="btn" href="#contact">Get in touch</a>
+<a class="btn btn-solid" href="#services">What we do <span class="arr" aria-hidden="true">↓</span></a>
+<a class="btn" href="#work">See our work</a>
 </div>
 </div>
 </div>
 </section>
 
-<div class="ticker" aria-label="Project status"><div class="ticker-track">${tickUl(false)}${tickUl(true)}</div></div>
+<div class="ticker" aria-label="What we work with"><div class="ticker-track">${tickUl(false)}${tickUl(true)}</div></div>
 
-<section class="section" id="studio" aria-labelledby="studio-h">
+<section class="section about" id="about" aria-labelledby="about-h">
 <div class="wrap intro-grid">
-<h2 class="label" id="studio-h">(The studio)</h2>
+<h2 class="label" id="about-h">(About us)</h2>
+<div>
 <p class="statement">${statementHtml([
-    ['Fableform Labs is a small, independent studio. We build'],
+    ['Fableform Labs is an independent studio from India. We make games and apps of our own:'],
     ['horror that plays fair,', ascent.color],
     ['co-op nights worth surviving together,', hollow.color],
     ['and'],
     ['tools that tell you how far to trust them.', space.color],
+    ['Then we bring the same craft to yours.'],
   ])}</p>
+<div class="about-cols rv">
+<p>We work across the whole stack: game design, 3D art and lighting, engine code, networking, Android, AR and the web. Everything on this site was designed, built, tested and put in front of players by us.</p>
+<p>That is the point. When you work with us, you get people who know the whole road from a rough prototype to a store listing, and who care about how it feels on an ordinary phone.</p>
+</div>
+</div>
+</div>
+<div class="wrap">
+<ul class="stats rv">
+${stats.map((s) => `<li><b class="num"${s.count ? ` data-count="${s.count}" data-pad="${s.value.length}"` : ''}>${esc(s.value)}</b><span>${esc(s.text)}</span></li>`).join('\n')}
+</ul>
+</div>
+</section>
+
+<section class="section services" id="services" aria-labelledby="services-h">
+<div class="wrap">
+<div class="sec-head">
+<h2 class="h2" id="services-h">What we do</h2>
+<p class="label">(Services) · Each one proven in our own work</p>
+</div>
+<ol class="svc-list">
+${services
+  .map(
+    (s, i) => `<li class="svc rv" id="svc-${s.id}" style="--c:${s.color}">
+<p class="label svc-no">(0${i + 1})</p>
+<div class="svc-main">
+<h3>${esc(s.name)}</h3>
+<p class="svc-text">${esc(s.body)}</p>
+<ul class="chips" aria-label="Tools">${s.tools.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+</div>
+<div class="svc-side">
+<ul class="svc-items">${s.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+<p class="label proof">Seen in: ${s.proof.map(proofLink).join(' · ')}</p>
+</div>
+</li>`
+  )
+  .join('\n')}
+</ol>
+</div>
+</section>
+
+<section class="section lazy" id="process" aria-labelledby="process-h" style="padding-top:0">
+<div class="wrap">
+<div class="sec-head"><h2 class="h2" id="process-h">How we work</h2><p class="label">(Process) · Four steps</p></div>
+<ol class="steps rv">
+${steps.map((r, i) => `<li><p class="label">Step 0${i + 1}</p><h3>${esc(r.title)}</h3><p>${esc(r.body)}</p></li>`).join('\n')}
+</ol>
+<p class="steps-cta"><a class="btn btn-solid" href="#contact">Start a project <span class="arr" aria-hidden="true">→</span></a></p>
 </div>
 </section>
 
 <section id="work" aria-labelledby="work-h">
-<div class="wrap sec-head">
-<h2 class="h2" id="work-h">Selected work</h2>
+<div class="wrap sec-head work-head">
+<div>
+<h2 class="h2" id="work-h">Our work</h2>
+<p class="lede">Our own products, built end to end. Each one is the services above, in practice.</p>
+</div>
 <p class="label">(${total} projects) · <a href="/work/">All work →</a></p>
 </div>
 ${products.map(chapter).join('')}
@@ -262,7 +341,7 @@ ${contact()}`;
   return {
     path: '/',
     file: 'index.html',
-    title: `${site.name} — indie game & app studio from India`,
+    title: `${site.name} — game, AR app & 3D web studio in India`,
     description: site.description,
     ogImage: '/og/default.jpg',
     body,
@@ -369,6 +448,10 @@ ${hero}
 <div>
 <dl class="facts">${p.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
 ${links ? `<div class="links">${links}</div>` : ''}
+<p class="label svc-used">What we did: ${services
+  .filter((s) => s.proof.includes(p.slug))
+  .map((s) => `<a href="/#svc-${s.id}">${esc(s.name)}</a>`)
+  .join(' · ')}</p>
 </div>
 </div>
 </section>

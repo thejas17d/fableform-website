@@ -67,7 +67,7 @@ best practices below 95, LCP above 2.5 s, CLS above 0.1 or TBT above 200 ms
 
 ```
 src/
-  site.mjs        ALL content: studio info, the three products (copy, facts, screenshots), principles, log
+  site.mjs        ALL content: studio info, services, process steps, stats, the three products, principles, log
   pages.mjs       Page templates (home, /work/, /work/<slug>/, /privacy/, 404) and the shared layout/head
   hero-worker.js  The three.js scene (runs in a Web Worker; bundled with three.js by esbuild)
   main.js         Page script: motion switch, header, reveals, parallax, statement, 3D start, lightbox, copy e-mail
@@ -99,6 +99,7 @@ render.yaml       Render Blueprint for the static mirror
 - **Add a product:** add an entry to `products` in `src/site.mjs` with its screenshots, add its card to
   `og()` in `tools/make_images.py`, and run `npm run images`.
 - **Add a studio log entry:** prepend to `log` in `src/site.mjs`.
+- **Change services or the About numbers:** edit `services`, `steps` or `stats` in `src/site.mjs`. Each service lists the projects that prove it (`proof`).
 - **Custom domain:** see "Custom domain" in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The canonical URL
   comes from `SITE_URL` (falls back to Vercel's production URL, then `https://fableform-website.vercel.app`).
 
