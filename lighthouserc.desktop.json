@@ -7,7 +7,7 @@
         "http://localhost/work/",
         "http://localhost/work/spaceview/",
         "http://localhost/work/the-ascent/",
-        "http://localhost/privacy/"
+        "http://localhost/work/hollow-hours/"
       ],
       "numberOfRuns": 3,
       "settings": { "preset": "desktop", "throttlingMethod": "simulate" }

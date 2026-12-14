@@ -2,7 +2,7 @@
   "name": "fableform-website",
   "version": "1.0.0",
   "private": true,
-  "description": "Website for Fableform Labs: static, zero-dependency build, deployed to Vercel and Render.",
+  "description": "Website for Fableform Labs: static build with a three.js hero, deployed to Vercel and Render.",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -14,9 +14,15 @@
     "serve": "node scripts/serve.mjs",
     "lhci:mobile": "lhci autorun --config=lighthouserc.mobile.json",
     "lhci:desktop": "lhci autorun --config=lighthouserc.desktop.json",
-    "images": "python tools/make_images.py"
+    "images": "python tools/make_images.py",
+    "poster": "node tools/make_poster.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
   },
   "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
     "@lhci/cli": "^0.17.0"
   }
 }

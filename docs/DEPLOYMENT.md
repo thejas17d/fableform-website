@@ -55,7 +55,7 @@ in the job summary.
 
 1. Render dashboard → **New → Blueprint** → connect GitHub → pick `thejas17d/fableform-website`.
 2. Render reads `render.yaml` and creates the static site `fableform-website`. Apply.
-3. It builds with `node scripts/build.mjs` and serves `dist/`. Later deploys happen automatically after the GitHub
+3. It builds with `npm ci && node scripts/build.mjs` and serves `dist/`. Later deploys happen automatically after the GitHub
    checks on `main` pass (`autoDeployTrigger: checksPass`).
 
 The mirror sends `X-Robots-Tag: noindex` and its pages' canonical tags point to the Vercel URL, so Google

@@ -63,6 +63,15 @@ for (const file of htmlFiles) {
     if (!/<link rel="canonical" href="https:\/\/[^"]+"/.test(html)) fail(rel, 'missing absolute canonical');
     if (!/<meta property="og:image" content="https:\/\/[^"]+"/.test(html)) fail(rel, 'missing absolute og:image');
   }
+  const og = html.match(/<meta property="og:image" content="https:\/\/[^/"]+(\/[^"]+)"/)?.[1];
+  if (og && !resolves(og)) fail(rel, `og:image file not found: ${og}`);
+  for (const m of html.matchAll(/\b(?:srcset|imagesrcset)="([^"]+)"/g)) {
+    for (const part of m[1].split(',')) {
+      const u = part.trim().split(/\s+/)[0];
+      if (u.startsWith('/') && !resolves(u)) fail(rel, `srcset file not found: ${u}`);
+    }
+  }
+  if (/%HERO%/.test(html)) fail(rel, 'unreplaced %HERO% placeholder');
 
   const h1s = html.match(/<h1[\s>]/g) || [];
   if (h1s.length !== 1) fail(rel, `has ${h1s.length} <h1> (want 1)`);
@@ -93,7 +102,7 @@ const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 if (locs.length !== htmlFiles.length - 1) fail('sitemap.xml', `${locs.length} URLs but ${htmlFiles.length - 1} indexable pages`);
 const robots = await readFile(join(dist, 'robots.txt'), 'utf8');
 if (!/Sitemap: https:\/\//.test(robots)) fail('robots.txt', 'missing absolute Sitemap line');
-for (const f of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'site.webmanifest', 'og/default.png']) {
+for (const f of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'site.webmanifest', 'og/default.jpg', 'fonts/archivo.woff2']) {
   if (!existsSync(join(dist, f))) fail(f, 'missing');
 }
 

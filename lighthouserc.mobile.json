@@ -7,7 +7,7 @@
         "http://localhost/work/",
         "http://localhost/work/spaceview/",
         "http://localhost/work/the-ascent/",
-        "http://localhost/privacy/"
+        "http://localhost/work/hollow-hours/"
       ],
       "numberOfRuns": 3,
       "settings": { "formFactor": "mobile", "screenEmulation": { "mobile": true, "width": 412, "height": 823, "deviceScaleFactor": 1.75 }, "throttlingMethod": "simulate" }
