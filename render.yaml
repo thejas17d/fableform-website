@@ -1,0 +1,33 @@
+# Render Blueprint: a static mirror of the site, built from the same repo.
+# Vercel is the primary (indexed) host; this mirror sends X-Robots-Tag: noindex so search
+# engines never see duplicate content. Remove that header if Render becomes the primary host.
+services:
+  - type: web
+    name: fableform-website
+    runtime: static
+    branch: main
+    # Deploy only after the GitHub checks (build, SEO checks, Lighthouse) pass on the commit.
+    autoDeployTrigger: checksPass
+    buildCommand: node scripts/build.mjs
+    staticPublishPath: ./dist
+    envVars:
+      - key: SITE_URL
+        value: https://fableform-website.vercel.app
+      - key: NODE_VERSION
+        value: "22"
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

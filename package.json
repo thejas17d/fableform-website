@@ -1,0 +1,22 @@
+{
+  "name": "fableform-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website for Fableform Labs: static, zero-dependency build, deployed to Vercel and Render.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node scripts/build.mjs && node scripts/check.mjs",
+    "serve": "node scripts/serve.mjs",
+    "lhci:mobile": "lhci autorun --config=lighthouserc.mobile.json",
+    "lhci:desktop": "lhci autorun --config=lighthouserc.desktop.json",
+    "images": "python tools/make_images.py"
+  },
+  "devDependencies": {
+    "@lhci/cli": "^0.15.1"
+  }
+}
