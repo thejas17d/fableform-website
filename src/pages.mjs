@@ -1,5 +1,5 @@
 // Page templates. Each returns { path, file, title, description, body, ... } that scripts/build.mjs wraps in layout().
-import { site, products, principles, log, services, steps, stats } from './site.mjs';
+import { site, products, principles, log, services, steps, stats, analytics, needsConsent } from './site.mjs';
 
 export const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -45,6 +45,27 @@ const breadcrumbs = (items) => ({
   itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(path) })),
 });
 
+// ---------- Content Security Policy: only the third parties that are switched on ----------
+function csp() {
+  const src = { script: ["'self'"], connect: ["'self'"], img: ["'self'", 'data:'], style: ["'self'", "'unsafe-inline'"], font: ["'self'"] };
+  if (analytics.gtm) {
+    // Tag Manager + GA4, and Tag Assistant's preview mode
+    src.script.push('https://*.googletagmanager.com', 'https://tagmanager.google.com');
+    src.connect.push('https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com');
+    src.img.push('https://*.google-analytics.com', 'https://*.googletagmanager.com', 'https://ssl.gstatic.com', 'https://www.gstatic.com');
+    src.style.push('https://tagmanager.google.com', 'https://fonts.googleapis.com');
+    src.font.push('https://fonts.gstatic.com');
+  }
+  if (analytics.clarity) {
+    src.script.push('https://*.clarity.ms');
+    src.connect.push('https://*.clarity.ms');
+    src.img.push('https://*.clarity.ms', 'https://c.bing.com');
+  }
+  return `default-src 'self'; img-src ${src.img.join(' ')}; style-src ${src.style.join(' ')}; script-src ${src.script.join(' ')}; font-src ${src.font.join(' ')}; connect-src ${src.connect.join(' ')}; object-src 'none'; base-uri 'self'; form-action 'self'`;
+}
+const pageType = (path) =>
+  path === '/' ? 'home' : path === '/work/' ? 'work' : path.startsWith('/work/') ? 'product' : path === '/404.html' ? 'not_found' : path.replace(/\//g, '') || 'page';
+
 // ---------- Layout ----------
 export function layout({ path, title, description, ogImage, body, jsonld = [], navCurrent, css, jsFile, noindex = false, preload = '' }) {
   const url = abs(path);
@@ -57,18 +78,41 @@ export function layout({ path, title, description, ogImage, body, jsonld = [], n
     ['/work/', 'Work', 'work'],
     ['/#contact', 'Contact', 'contact'],
   ];
+  const product = path.startsWith('/work/') ? path.split('/')[2] || '' : '';
+  const data = [
+    ['host', new URL(site.url).host],
+    ['page', pageType(path)],
+    ['product', product],
+    ['gtm', analytics.gtm],
+    ['clarity', analytics.clarity],
+    ['va', analytics.vercelWebAnalytics ? '1' : ''],
+    ['si', analytics.vercelSpeedInsights ? '1' : ''],
+  ]
+    .filter(([, v]) => v)
+    .map(([k, v]) => ` data-${k}="${esc(v)}"`)
+    .join('');
+  const verify =
+    path === '/'
+      ? [
+          analytics.googleVerification && `<meta name="google-site-verification" content="${esc(analytics.googleVerification)}">`,
+          analytics.bingVerification && `<meta name="msvalidate.01" content="${esc(analytics.bingVerification)}">`,
+        ]
+          .filter(Boolean)
+          .join('\n')
+      : '';
   const li = links.map(([h, t, k]) => `<li><a href="${h}"${navCurrent === k ? ' aria-current="page"' : ''}>${t}</a></li>`).join('');
   return `<!doctype html>
-<html lang="${site.lang}">
+<html lang="${site.lang}"${data}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="${csp()}">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">\n<meta name="robots" content="index, follow, max-image-preview:large">`}
 <meta name="theme-color" content="${site.themeColor}">
 <meta name="color-scheme" content="dark">
+${verify}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${site.name}">
 <meta property="og:locale" content="${site.locale}">
@@ -116,7 +160,7 @@ ${body}
 <nav class="foot-cols" aria-label="Footer">
 <div><p class="label">Services</p><ul>${services.map((s) => `<li><a href="/#svc-${s.id}">${esc(s.name)}</a></li>`).join('')}</ul></div>
 <div><p class="label">Work</p><ul>${products.map((p) => `<li><a href="/work/${p.slug}/">${esc(p.name)}</a></li>`).join('')}<li><a href="/work/">All work</a></li></ul></div>
-<div><p class="label">Studio</p><ul><li><a href="/#about">About</a></li><li><a href="/#log">Studio log</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="mailto:${site.email}">Email</a></li><li>${ext(site.github, 'GitHub')}</li></ul></div>
+<div><p class="label">Studio</p><ul><li><a href="/#about">About</a></li><li><a href="/#log">Studio log</a></li><li><a href="/privacy/">Privacy</a></li>${needsConsent ? '<li><button class="linkish" type="button" data-consent-open hidden>Cookie settings</button></li>' : ''}<li><a href="mailto:${site.email}">Email</a></li><li>${ext(site.github, 'GitHub')}</li></ul></div>
 </nav>
 </div>
 <div class="foot-base">
@@ -513,32 +557,51 @@ ${contact()}`;
 
 // ---------- Privacy ----------
 export function privacy() {
+  const ga = Boolean(analytics.gtm);
+  const cl = Boolean(analytics.clarity);
+  const va = analytics.vercelWebAnalytics;
+  const si = analytics.vercelSpeedInsights;
+  const named = [ga && 'Google Analytics', cl && 'Microsoft Clarity'].filter(Boolean).join(' and ');
+  const optional = needsConsent
+    ? `
+<h2>Analytics, only if you allow it</h2>
+<p>On your first visit we ask whether we may measure how the site is used. If you choose “Allow”, we load ${named}${ga ? ' (through Google Tag Manager)' : ''}. If you choose “No thanks”, or ignore the question, neither is loaded and nothing is set.</p>
+<ul>
+${ga ? '<li><b>Google Analytics 4</b> counts visits, pages viewed, where visitors came from, rough location (country and city), device type and the actions listed below. It sets first-party cookies named <code>_ga</code> and <code>_ga_*</code> that last up to two years. Google provides it; see <a href="https://policies.google.com/privacy" rel="noopener">Google’s privacy policy</a>.</li>' : ''}
+${cl ? '<li><b>Microsoft Clarity</b> records how pages are used (scrolling, clicks and mouse movement) to produce heatmaps and replays of visits, with text in form fields masked. It sets cookies such as <code>_clck</code> and <code>_clsk</code> (up to one year). Microsoft provides it; see the <a href="https://privacy.microsoft.com/privacystatement" rel="noopener">Microsoft privacy statement</a>.</li>' : ''}
+</ul>
+<p>The actions we count are: which sections you reach, which buttons and project links you select, opening a screenshot, copying or clicking our e-mail address, and switching motion off or on. We do not use any of this for advertising, we do not combine it with other data about you, and we never sell it.</p>
+<p>You can change your answer at any time with <b>Cookie settings</b> at the bottom of every page. Choosing “No thanks” after allowing deletes the analytics cookies on this site.</p>`
+    : '';
+  const always = [
+    va && '<li><b>Vercel Web Analytics</b> counts page views without cookies. It does not store your IP address; visits are grouped by a hash that changes every day, so you cannot be followed across days or sites.</li>',
+    si && '<li><b>Vercel Speed Insights</b> measures how fast pages load and respond on real devices (Core Web Vitals), without cookies.</li>',
+  ].filter(Boolean);
   const body = `
 <section class="page-head">
 <div class="wrap">
 <nav class="crumbs label" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Privacy</li></ol></nav>
 <h1 class="display">Privacy</h1>
-<p class="lede">Short, because this website collects almost nothing.</p>
+<p class="lede">What this website measures, what it never does, and how to say no.</p>
 </div>
 </section>
 <section class="section" style="padding-top:0">
 <div class="wrap prose">
 <p>This notice covers this website only. Each app has its own privacy policy, linked from its page and its store listing.</p>
-<h2>What this site does not do</h2>
+<h2>What this site never does</h2>
 <ul>
-<li>It sets no cookies.</li>
-<li>It runs no analytics, advertising or tracking scripts.</li>
-<li>It loads nothing from other companies: the font, images and scripts are all served from this site.</li>
-<li>It has no forms and no accounts.</li>
+<li>It shows no ads and sells no data.</li>
+<li>It has no forms and no accounts, so it never asks for your name or e-mail.</li>
+<li>${needsConsent ? 'It sets no cookies unless you allow analytics.' : 'It sets no cookies.'}</li>
 </ul>
+${always.length ? `<h2>Cookieless measurement, for everyone</h2>\n<ul>\n${always.join('\n')}\n</ul>` : ''}
+${optional}
 <h2>What the hosting provider sees</h2>
-<p>Like any website, the servers that deliver these pages (Vercel, and Render for our mirror) receive standard technical data such as your IP address, browser type and the page requested. They use it to deliver and protect the service and keep it in short-lived logs. We do not use it to identify you.</p>
-<h2>One setting stored in your browser</h2>
-<p>If you switch motion off or on with the button in the header, your choice is saved in your browser’s local storage so the site remembers it. It never leaves your device. Clearing your browser data removes it.</p>
-<h2>E-mail</h2>
-<p>If you write to <a href="mailto:${site.email}">${site.email}</a>, we use your message and address only to reply.</p>
-<h2>Contact</h2>
-<p>Questions about this notice: <a href="mailto:${site.email}">${site.email}</a>.</p>
+<p>Like any website, the servers that deliver these pages (Vercel, and Render for our mirror) receive standard technical data such as your IP address, browser type and the page requested. They use it to deliver and protect the service and keep it in short-lived logs.</p>
+<h2>Settings stored in your browser</h2>
+<p>Your motion setting${needsConsent ? ' and your analytics choice are' : ' is'} saved in your browser’s local storage so the site remembers ${needsConsent ? 'them' : 'it'}. ${needsConsent ? 'They never leave' : 'It never leaves'} your device. Clearing your browser data removes ${needsConsent ? 'them' : 'it'}.</p>
+<h2>Your rights</h2>
+<p>You can ask what we hold about you, or ask us to delete it, by writing to <a href="mailto:${site.email}">${site.email}</a>. If you write to us, we use your message and address only to reply.</p>
 <p><em>Last updated: 14 December 2026.</em></p>
 </div>
 </section>`;
@@ -546,7 +609,9 @@ export function privacy() {
     path: '/privacy/',
     file: 'privacy/index.html',
     title: `Privacy — ${site.name}`,
-    description: 'The Fableform Labs website sets no cookies and runs no analytics or tracking. What the hosting provider sees, and how to contact us.',
+    description: needsConsent
+      ? 'What the Fableform Labs website measures, which analytics load only with your consent, what it never does, and how to change your choice.'
+      : 'The Fableform Labs website sets no cookies and shows no ads. What it measures without cookies, what the host sees, and how to contact us.',
     ogImage: '/og/default.jpg',
     body,
     jsonld: [org, breadcrumbs([['Home', '/'], ['Privacy', '/privacy/']])],

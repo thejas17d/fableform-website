@@ -7,6 +7,135 @@
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   let hero = null;
   let heroRise = null;
+  window.dataLayer = window.dataLayer || [];
+
+  // ---- Analytics -------------------------------------------------------------------------------------
+  // Settings come from data-* attributes on <html> (src/site.mjs -> analytics). Nothing loads on other hosts
+  // (localhost, CI, the Render mirror), so tests and the mirror never send data.
+  // GA4 (through GTM) and Clarity set cookies, so they load only after "Allow". Vercel's tools are cookieless.
+  function startAnalytics() {
+    const cfg = doc.dataset;
+    const ours = location.host === cfg.host;
+    const KEY = 'ff-consent';
+    let choice = null;
+    try { choice = localStorage.getItem(KEY); } catch {}
+
+    // Consent Mode v2 defaults: nothing stored until the visitor agrees. Ads signals stay denied for good.
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    dataLayer.push({ page_type: cfg.page || 'page', product: cfg.product || undefined });
+
+    const inject = (src) => {
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = src;
+      document.head.appendChild(s);
+    };
+    const later = (fn) => {
+      const run = () => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
+      document.readyState === 'complete' ? run() : addEventListener('load', run, { once: true });
+    };
+
+    // Vercel Web Analytics + Speed Insights (first-party, cookieless)
+    if (ours) later(() => {
+      if (cfg.va) { window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); }; inject('/_vercel/insights/script.js'); }
+      if (cfg.si) { window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); }; inject('/_vercel/speed-insights/script.js'); }
+    });
+
+    if (!cfg.gtm && !cfg.clarity) return;
+    let loaded = false;
+    const load = () => {
+      if (loaded || !ours) return;
+      loaded = true;
+      if (cfg.gtm) {
+        dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+        inject(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(cfg.gtm)}`);
+      }
+      if (cfg.clarity) {
+        window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+        clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+        clarity('set', 'page_type', cfg.page || 'page');
+        if (cfg.product) clarity('set', 'product', cfg.product);
+        inject(`https://www.clarity.ms/tag/${encodeURIComponent(cfg.clarity)}`);
+      }
+    };
+    const grant = () => gtag('consent', 'update', { analytics_storage: 'granted' });
+    const deny = () => {
+      gtag('consent', 'update', { analytics_storage: 'denied' });
+      if (window.clarity) clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
+      // Remove the analytics cookies on this site (GA4 and Clarity both use the registrable domain)
+      const host = location.hostname;
+      document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => /^(_ga|_gid|_gat|_clck|_clsk)/.test(n)).forEach((n) => {
+        for (const d of ['', host, `.${host}`]) document.cookie = `${n}=; Max-Age=0; path=/${d ? `; domain=${d}` : ''}`;
+      });
+    };
+
+    // The question: a small card, never a wall. Shown after the page has loaded.
+    let card = null;
+    const ask = () => {
+      if (card) { card.hidden = false; card.querySelector('button').focus(); return; }
+      card = document.createElement('section');
+      card.className = 'consent';
+      card.setAttribute('aria-label', 'Analytics consent');
+      const tools = [cfg.gtm && 'Google Analytics', cfg.clarity && 'Microsoft Clarity'].filter(Boolean).join(' and ');
+      card.innerHTML = `<p><b>Can we measure your visit?</b> With your OK we use ${tools} to see which pages help and where people get stuck${cfg.clarity ? ', including masked replays of visits' : ''}. No ads, nothing sold. <a href="/privacy/">Privacy</a></p><div class="consent-btns"><button class="btn btn-solid" type="button" data-c="yes">Allow</button><button class="btn" type="button" data-c="no">No thanks</button></div>`;
+      card.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-c]');
+        if (!b) return;
+        const yes = b.dataset.c === 'yes';
+        const was = choice;
+        choice = yes ? 'granted' : 'denied';
+        try { localStorage.setItem(KEY, choice); } catch {}
+        card.hidden = true;
+        if (yes) { grant(); load(); } else if (was === 'granted') deny();
+      });
+      document.body.appendChild(card);
+    };
+    $$('[data-consent-open]').forEach((b) => { b.hidden = false; b.addEventListener('click', ask); });
+
+    if (choice === 'granted') { grant(); later(load); }
+    else if (!choice && ours) later(ask);
+  }
+
+  // Events go to the dataLayer (GTM sends them to GA4) and to Clarity. Every push sets all the shared keys,
+  // so a value from an earlier event never leaks into a later one.
+  const EV_KEYS = ['label', 'location', 'link_url', 'product', 'section', 'state', 'result', 'method', 'content_type', 'content_id', 'index'];
+  function gtag() { dataLayer.push(arguments); }
+  function track(event, params = {}) {
+    const e = { event };
+    for (const k of EV_KEYS) e[k] = params[k];
+    if (!e.product && doc.dataset.product) e.product = doc.dataset.product;
+    dataLayer.push(e);
+    if (window.clarity) clarity('event', event);
+  }
+  const where = (el) =>
+    el.closest('.site-header') ? 'header' : el.closest('.site-footer') ? 'footer'
+      : el.closest('section[id]')?.id || el.closest('[aria-labelledby]')?.getAttribute('aria-labelledby') || doc.dataset.page || 'page';
+
+  startAnalytics();
+
+  // Clicks: e-mail (a lead), calls to action, project pages, and links out (builds, GitHub, policies)
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    const href = a.getAttribute('href');
+    const label = a.textContent.trim().replace(/\s+/g, ' ').slice(0, 80);
+    const loc = where(a);
+    if (href.startsWith('mailto:')) return track('generate_lead', { method: 'email', location: loc });
+    const url = new URL(a.href, location.href);
+    if (url.host !== location.host) return track('external_link', { label, location: loc, link_url: url.href });
+    const proj = url.pathname.match(/^\/work\/([^/]+)\/$/);
+    if (proj) track('select_content', { content_type: 'project', content_id: proj[1], label, location: loc });
+    else if (a.matches('.btn, .hdr-cta')) track('cta_click', { label, location: loc, link_url: url.pathname + url.hash });
+  });
+
+  // Which sections people actually reach (once each, when a section crosses the middle of the screen)
+  const secs = $$('main section[id]');
+  if (secs.length && 'IntersectionObserver' in window) {
+    const sio = new IntersectionObserver((es) => es.forEach((x) => {
+      if (x.isIntersecting) { track('section_view', { section: x.target.id }); sio.unobserve(x.target); }
+    }), { rootMargin: '-45% 0px -45% 0px' });
+    secs.forEach((s) => sio.observe(s));
+  }
 
   // ---- Motion toggle: remembers the choice; the system setting is the default ----
   const btn = $('.motion-toggle');
@@ -25,7 +154,7 @@
   setMotion(stored ? stored === 'off' : sysReduce.matches, false);
   if (btn) {
     btn.classList.add('ready');
-    btn.addEventListener('click', () => setMotion(!reduced(), true));
+    btn.addEventListener('click', () => { setMotion(!reduced(), true); track('motion_toggle', { state: reduced() ? 'off' : 'on' }); });
   }
 
   // ---- Header: solid once scrolled, tucks away on the way down, returns on the way up ----
@@ -128,8 +257,8 @@
       } catch { canvas.remove(); return; }
       const send = (m) => wk.postMessage(m);
       wk.onmessage = ({ data: d }) => {
-        if (d.t === 'live') host.classList.add('is-live');
-        else if (d.t === 'fail') { canvas.remove(); wk.terminate(); }
+        if (d.t === 'live') { host.classList.add('is-live'); track('hero_3d', { result: 'live' }); }
+        else if (d.t === 'fail') { canvas.remove(); wk.terminate(); track('hero_3d', { result: 'poster_no_gpu' }); }
       };
       let onScreen = true;
       const vis = () => send({ t: 'vis', v: onScreen && !document.hidden });
@@ -143,6 +272,8 @@
     };
     const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200));
     document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true });
+  } else if (host) {
+    track('hero_3d', { result: navigator.connection?.saveData ? 'poster_save_data' : 'poster_unsupported' });
   }
 
   // ---- Work list: a preview image follows the cursor (mouse only) ----
@@ -183,7 +314,10 @@
       big.className = a.dataset.orient;
       cap.textContent = `${at + 1} / ${items.length} — ${a.dataset.alt}`;
     };
-    items.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); show(i); dlg.showModal(); }));
+    items.forEach((a, i) => a.addEventListener('click', (e) => {
+      e.preventDefault(); show(i); dlg.showModal();
+      track('view_screenshot', { index: i + 1, label: a.dataset.alt.slice(0, 80) });
+    }));
     $('.lb-prev', dlg).addEventListener('click', () => show(at - 1));
     $('.lb-next', dlg).addEventListener('click', () => show(at + 1));
     $('.lb-close', dlg).addEventListener('click', () => dlg.close());
@@ -201,6 +335,7 @@
     b.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(b.dataset.copy);
+        track('copy_email', { location: where(b) });
         b.textContent = 'Copied';
         setTimeout(() => (b.textContent = 'Copy'), 1800);
       } catch {}

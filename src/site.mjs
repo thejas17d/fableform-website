@@ -21,6 +21,20 @@ export const site = {
   themeColor: '#09090d',
 };
 
+// Analytics and search tools. These IDs are public (they end up in every page's source), so they live here.
+// Leave an ID empty to switch that tool off. See docs/ANALYTICS.md for where each one comes from.
+export const analytics = {
+  gtm: process.env.GTM_ID || '', // Google Tag Manager container, GTM-XXXXXXX. GTM loads GA4 (and any tag added there later).
+  ga4: '', // GA4 measurement ID, G-XXXXXXXXXX. Only used by tools/make_gtm.mjs to fill the GTM import file.
+  clarity: process.env.CLARITY_ID || '', // Microsoft Clarity project ID
+  googleVerification: '', // Search Console "HTML tag" token (the content="..." value)
+  bingVerification: '', // Bing Webmaster Tools msvalidate.01 token (not needed if you import from Search Console)
+  vercelWebAnalytics: false, // set true once Web Analytics is enabled in the Vercel dashboard (else its script 404s)
+  vercelSpeedInsights: false, // set true once Speed Insights is enabled in the Vercel dashboard
+};
+// GA4 and Clarity set cookies, so they only load after the visitor says yes. Vercel's tools are cookieless.
+export const needsConsent = Boolean(analytics.gtm || analytics.clarity);
+
 // A screenshot written by tools/make_images.py: /images/<slug>/<name>-<w>.webp
 // 'land' = 16:9 at 640 and 1280 wide; 'port' = 9:16 at 360 and 720 wide.
 const shot = (slug, name, alt, orient = 'land') => ({ slug, name, alt, orient });

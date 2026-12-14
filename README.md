@@ -10,7 +10,8 @@ presenting the studio's three projects with real screenshots:
 - **CI/CD:** GitHub Actions. Every push is built, SEO-checked and Lighthouse-tested on mobile and desktop.
   Production deploys only when all of that passes.
 
-Deployment steps are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Deployment steps are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Analytics (GA4 via Tag Manager, Clarity, Vercel
+Analytics and Speed Insights, Search Console) and the move to a custom domain: [docs/ANALYTICS.md](docs/ANALYTICS.md).
 
 ## Quick start
 
@@ -81,6 +82,7 @@ scripts/
 tools/
   make_images.py  Screenshots -> WebP, icons, og/*.jpg cards, Archivo subset (Pillow, fontTools, brotli)
   make_poster.mjs Renders the 3D scene to the hero poster frames (headless Chrome)
+  make_gtm.mjs    Writes docs/gtm-container.json, the Tag Manager container to import (GA4 tags)
 vercel.json       Vercel build, redirects and headers (Git auto-deploy off: Actions deploys after checks)
 render.yaml       Render Blueprint for the static mirror
 .github/workflows/pipeline.yml   CI/CD
@@ -106,8 +108,8 @@ render.yaml       Render Blueprint for the static mirror
 ## Content rules
 
 Product statuses must stay factual: nothing is marked as released until it is on general release.
-The footer says so. The site sets no cookies and loads no third-party resources. Keep it that way
-or update `/privacy/`.
+The footer says so. Analytics that set cookies (GA4, Clarity) load only after the visitor allows them, and `/privacy/` is
+generated from the same settings, so it always lists what is switched on. Add any new tool to both.
 
 Screenshots are real captures from the games and app. The page structure takes cues from studio and
 portfolio sites such as baptistebouault.com; all copy, art and code here are original.

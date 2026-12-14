@@ -15,7 +15,8 @@
     "lhci:mobile": "lhci autorun --config=lighthouserc.mobile.json",
     "lhci:desktop": "lhci autorun --config=lighthouserc.desktop.json",
     "images": "python tools/make_images.py",
-    "poster": "node tools/make_poster.mjs"
+    "poster": "node tools/make_poster.mjs",
+    "gtm": "node tools/make_gtm.mjs"
   },
   "dependencies": {
     "esbuild": "^0.28.2",
