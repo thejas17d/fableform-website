@@ -12,6 +12,13 @@ GitHub (thejas17d/fableform-website)
 Nothing reaches production unless the quality job passes. Vercel's own Git auto-deploy is turned off in
 `vercel.json` (`git.deploymentEnabled: false`) so that GitHub Actions is the only path to production.
 
+## Status (14 Dec 2026)
+
+| Host | URL | Deploys |
+|---|---|---|
+| Vercel (primary, indexed) | https://fableform-website.vercel.app | GitHub Actions, after checks pass (secrets set) |
+| Render (mirror, noindex) | https://fableform-website.onrender.com | Blueprint `fableform-website`, auto after checks pass |
+
 ## 1. Vercel (primary)
 
 One-time setup, from this folder:

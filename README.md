@@ -5,7 +5,7 @@ rules and its six projects (SpaceView, Gridlark, Tashlark, Formlark, The Ascent,
 
 - **Live:** https://fableform-website.vercel.app
 - **Primary host:** Vercel (indexed, canonical)
-- **Mirror:** Render (`noindex`, so search engines never see duplicate content)
+- **Mirror:** Render at https://fableform-website.onrender.com (`noindex`, so search engines never see duplicate content)
 - **CI/CD:** GitHub Actions. Every push is built, SEO-checked and Lighthouse-tested on mobile and desktop.
   Production deploys only when all of that passes.
 
