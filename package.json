@@ -17,6 +17,6 @@
     "images": "python tools/make_images.py"
   },
   "devDependencies": {
-    "@lhci/cli": "^0.15.1"
+    "@lhci/cli": "^0.17.0"
   }
 }
