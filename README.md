@@ -3,6 +3,7 @@
 The studio website for **Fableform Labs**: a fast, static, multi-page site presenting the studio's
 rules and its six projects (SpaceView, Gridlark, Tashlark, Formlark, The Ascent, Hollow Hours).
 
+- **Live:** https://fableform-website.vercel.app
 - **Primary host:** Vercel (indexed, canonical)
 - **Mirror:** Render (`noindex`, so search engines never see duplicate content)
 - **CI/CD:** GitHub Actions. Every push is built, SEO-checked and Lighthouse-tested on mobile and desktop.
@@ -37,12 +38,13 @@ that usually makes pages slow:
 | Every `<img>` has `width`/`height`, lazy below the fold, WebP | No layout shift, little data |
 | `content-visibility: auto` on long lower sections | Less rendering work on slow phones |
 
-Measured locally with Lighthouse (median of 3 runs, mobile is simulated slow 4G on a mid-range phone):
+Measured with Lighthouse against the live site (https://fableform-website.vercel.app, 14 Dec 2026, real network;
+mobile = simulated slow 4G on a mid-range phone):
 
-| | Performance | Accessibility | Best practices | SEO | LCP |
-|---|---|---|---|---|---|
-| Mobile | 99–100 | 100 | 100 | 100 | ~1.0 s |
-| Desktop | 100 | 100 | 100 | 100 | ~0.3 s |
+| | Performance | Accessibility | Best practices | SEO | LCP | CLS |
+|---|---|---|---|---|---|---|
+| Mobile | 98–100 | 100 | 100 | 100 | 0.8–1.1 s | 0 |
+| Desktop | 100 | 100 | 100 | 100 | 0.3 s | 0 |
 
 CI fails the build if mobile or desktop performance drops below 95, SEO below 100, accessibility or
 best practices below 95, LCP above 2.5 s, CLS above 0.1 or TBT above 200 ms
