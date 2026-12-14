@@ -251,9 +251,10 @@ ul, ol { margin: 0; padding: 0; }
 @keyframes drift { from { transform: translate(900px, 250px); } to { transform: translate(980px, 236px); } }
 @keyframes drift2 { from { transform: translate(1400px, 300px) scale(.6); } to { transform: translate(1450px, 286px) scale(.6); } }
 @keyframes bob { 0%, 100% { transform: translate(1390px, 566px) rotate(0); } 50% { transform: translate(1390px, 570px) rotate(-1deg); } }
-.hero-art .lark { animation: drift 9s ease-in-out infinite alternate; }
-.hero-art .lark-2 { animation: drift2 11s ease-in-out infinite alternate; }
-.hero-art .boat { animation: bob 6s ease-in-out infinite; }
+/* Hero animation starts only after load + idle (main.js adds .anim), so it never competes with first paint. */
+.anim .hero-art .lark { animation: drift 9s ease-in-out infinite alternate; }
+.anim .hero-art .lark-2 { animation: drift2 11s ease-in-out infinite alternate; }
+.anim .hero-art .boat { animation: bob 6s ease-in-out infinite; }
 .reveal { transition: opacity .7s ease, transform .7s ease; }
 .reveal.pending { opacity: 0; transform: translateY(18px); }
 .no-motion *, .no-motion *::before, .no-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

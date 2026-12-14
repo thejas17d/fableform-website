@@ -27,6 +27,11 @@
     });
   }
 
+  // Start the hero animation once the page is loaded and the main thread is idle.
+  function startAnim() { root.classList.add('anim'); }
+  function whenIdle() { 'requestIdleCallback' in window ? requestIdleCallback(startAnim, { timeout: 3000 }) : setTimeout(startAnim, 1500); }
+  if (document.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle);
+
   // Scroll reveals: only blocks that start below the fold are hidden, so nothing visible ever flashes.
   var items = document.querySelectorAll('.reveal');
   if (motionOn && 'IntersectionObserver' in window && items.length) {
