@@ -37,7 +37,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em;
 a:hover { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 3px; border-radius: 4px; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.08; letter-spacing: -.015em; margin: 0; text-wrap: balance; }
-p { margin: 0 0 1em; text-wrap: pretty; }
+p { margin: 0 0 1em; }
 ul, ol { margin: 0; padding: 0; }
 
 .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gut); }

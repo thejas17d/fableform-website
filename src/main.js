@@ -32,18 +32,23 @@
   function whenIdle() { 'requestIdleCallback' in window ? requestIdleCallback(startAnim, { timeout: 3000 }) : setTimeout(startAnim, 1500); }
   if (document.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle);
 
-  // Scroll reveals: only blocks that start below the fold are hidden, so nothing visible ever flashes.
+  // Scroll reveals. The observer's first report tells us which blocks start below the fold, without
+  // forcing a layout: only those are hidden, so nothing on screen ever flashes.
   var items = document.querySelectorAll('.reveal');
   if (motionOn && 'IntersectionObserver' in window && items.length) {
+    var seen = new WeakSet();
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.remove('pending'); io.unobserve(en.target); }
+        var el = en.target;
+        if (!seen.has(el)) {
+          seen.add(el);
+          if (!en.isIntersecting && en.boundingClientRect.top > 0) { el.classList.add('pending'); return; }
+          io.unobserve(el); return;
+        }
+        if (en.isIntersecting) { el.classList.remove('pending'); io.unobserve(el); }
       });
     }, { rootMargin: '0px 0px -8% 0px' });
-    var vh = window.innerHeight;
-    items.forEach(function (el) {
-      if (el.getBoundingClientRect().top > vh) { el.classList.add('pending'); io.observe(el); }
-    });
+    items.forEach(function (el) { io.observe(el); });
   }
 
   // "The proof": the honest-number demo.

@@ -107,7 +107,7 @@ const card = (p, headingLevel = 'h3') => `
 </li>`;
 
 const contact = () => `
-<section class="section section-dark contact" id="contact" aria-labelledby="contact-h">
+<section class="section section-dark contact lazy-section" id="contact" aria-labelledby="contact-h">
 <div class="wrap reveal">
 <p class="eyebrow">Contact</p>
 <h2 id="contact-h">Let’s talk.</h2>
@@ -145,7 +145,7 @@ ${heroScene()}
 </div>
 </section>
 
-<section class="section" id="rules" aria-labelledby="rules-h">
+<section class="section lazy-section" id="rules" aria-labelledby="rules-h">
 <div class="wrap">
 <div class="section-head reveal">
 <p class="eyebrow">How we build</p>
